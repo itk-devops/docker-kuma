@@ -16,6 +16,18 @@ monitor on the `obs` host `srvitkuptime01`.
 - Back up `.docker/data` to keep the monitors and the history.
 - Traefik sends traffic to the `nginx` container through the external `frontend` network.
 
+This diagram shows the request path on the server.
+
+```mermaid
+flowchart LR
+    B[Browser] -->|http, entrypoint web| T[Traefik]
+    T -->|redirect-to-https| B
+    B -->|https, entrypoint websecure| T
+    T -->|network frontend| N["nginx :8080"]
+    N -->|network app| K["kuma :3001"]
+    K --- D[(".docker/data")]
+```
+
 ## Compose files
 
 | File | Use | Domain variable |
@@ -40,6 +52,17 @@ Set `KUMA_VERSION` to pin the Kuma image tag. The default is `1`.
 Open the domain in a browser. Create the admin user on the first visit.
 
 ## Update
+
+This diagram shows the install and update steps.
+
+```mermaid
+flowchart TD
+    A[Set domain in .env] --> B["docker compose -f docker-compose.server.yml up -d"]
+    B --> C[Stack runs]
+    C -->|new Kuma version| D["docker compose ... pull"]
+    D --> E["docker compose ... up -d"]
+    E --> C
+```
 
 ```shell
 docker compose -f docker-compose.server.yml pull
